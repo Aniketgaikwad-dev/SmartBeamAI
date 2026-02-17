@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  mongo_data:
+    image: mongo:7
+    container_name: mongo_data
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    volumes:
+      - "D:/SmartBeamAI/mongo_data:/data/db"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    restart: always
+    depends_on:
+      - mongo_data
+
+
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: frontend
+    command : npm run dev
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    restart: always
+    depends_on:
+      - backend
